@@ -70,7 +70,7 @@ function renderMaterial(m){
     (m.how || []).length ? card('진행 방식', `<ol>${m.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`, 'wide') : '',
     (m.learn || []).length ? card('다루는 내용', `<ul>${m.learn.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : '',
     (m.play || []).length ? card('플레이 정보', dl(m.play)) : '',
-    (m.teacher || []).length ? card('교사 전용 코드', `<ul class="tc">${m.teacher.map(([c, d, u]) => `<li><code>${esc(c)}</code><span>${esc(d)}${u ? `<small>사용 상황 · ${esc(u)}</small>` : ''}</span></li>`).join('')}</ul>`, 'wide tcard') : '',
+    (m.teacher || []).length ? `<section class="mc wide tcard"><details class="tdet"><summary><h3>교사 전용 코드</h3><span class="tdet-h">눌러서 열기</span></summary><ul class="tc">${m.teacher.map(([c, d, u]) => `<li><code>${esc(c)}</code><span>${esc(d)}${u ? `<small>사용 상황 · ${esc(u)}</small>` : ''}</span></li>`).join('')}</ul></details></section>` : '',
     m.wrap ? card('마무리 활동', `<p>${esc(m.wrap).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</p>`, 'wide') : '',
     card('자료 정보', dl([['과목', subjOf(m)], ['단원', m.subject === 'etc' ? '' : `${unitLabel(m.unit)}${un ? ' · ' + esc(un) : ''}`], ['다룬 내용', esc(m.topic || '')], ['유형', esc(m.type)], ['형식', esc(m.format || '')], ['만든 사람', esc(m.author || '')], ['등록일', fmt(esc(m.date))]])),
     (m.related || []).length ? card(esc(m.relatedTitle || '관련 자료'), `<div class="rel">${m.related.map(id => DB.materials.find(x => x.id === id)).filter(Boolean).map(r => `<a href="#material-${r.id}"><span><em>${esc(subjOf(r))} · ${esc(r.type)}</em><b>${esc(r.title)}</b></span><i>자료 살펴보기 →</i></a>`).join('')}</div>`, 'wide') : '',
@@ -79,8 +79,7 @@ function renderMaterial(m){
   ];
   const [cHow, cLearn, cPlay, cTea, cWrap, cInfo, cRel, cBgm, cTags] = parts;
   const pair = (a, b) => a && b ? `<div class="mrow2">${a}${b}</div>` : (a || b);
-  const stack = [cBgm, cTags].filter(Boolean).join('');
-  const cards = cTea + cHow + pair(cLearn, cPlay) + cWrap + cRel + (cBgm ? pair(cInfo, `<div class="mstack">${stack}</div>`) : cInfo.replace('class="mc "', 'class="mc info2"') + cTags);
+  const cards = cHow + cBgm + cTea + pair(cLearn, cPlay) + cWrap + cInfo.replace('class="mc "', 'class="mc info2"') + cTags + cRel;
   view.innerHTML = `
   <div class="wrap s-${m.subject}"><div class="mdetail">
     <div class="m-poster">${posterImg(m)}${m.author ? `<em class="by">${esc(m.author)}</em>` : ''}</div>
@@ -89,7 +88,7 @@ function renderMaterial(m){
       ${pills(m)}
       <h1>${esc(m.title)}</h1>
       <p class="m-lead">${esc(m.overview || m.desc)}</p>
-      <div class="go-row">${go}<a class="backbtn" href="${back}">← 목록으로</a></div>
+      <div class="go-row">${go}${m.qr ? `<button type="button" class="qrbtn" data-qr="${m.id}">QR 코드</button>` : ''}<a class="backbtn" href="${back}">← 목록으로</a></div>
     </div>
   </div>
   ${m.preview ? `<section class="pv" id="pv"><div class="pv-h"><h3>자료 미리보기</h3><span id="pv-n">1 / ${m.preview.pages}</span></div>
@@ -931,6 +930,7 @@ async function init(){
     ...['about', 'world', 'korea', 'books', 'etc'].map(k => `images/banners/${k}.webp`),
     ...['world', 'korea'].flatMap(k => [...[1, 2, 3, 4, 5, 6].map(i => `${k}-${pad(i)}`), `${k}-x`].map(c => `images/units/${c}.webp`)),
     ...DB.materials.map(m => m.thumb).filter(Boolean),
+    ...DB.materials.map(m => m.qr).filter(Boolean),
     ...DB.books.map(b => b.cover).filter(Boolean)];
   await Promise.all([preload(imgs, 60000), (document.fonts && document.fonts.ready) || 0]);
   route();
@@ -939,3 +939,14 @@ async function init(){
 init();
 
 try { if (localStorage.getItem('noanim')) document.body.classList.add('no-anim'); } catch (e) {}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-qr]'); if (!b) return;
+  const m = DB.materials.find(x => x.id === +b.dataset.qr); if (!m || !m.qr) return;
+  const o = document.createElement('div'); o.className = 'qrm'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', m.title + ' QR 코드');
+  o.innerHTML = `<div class="qrm-box"><button type="button" class="qrm-x" aria-label="닫기">×</button><div class="qrm-poster">${m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(m.title)}">` : ''}</div><div class="qrm-code"><img src="${esc(m.qr)}" alt="${esc(m.title)} QR 코드"><p>${esc(m.title)}</p><small>휴대폰 카메라로 스캔해 보세요</small></div></div>`;
+  const off = () => { o.remove(); document.documentElement.style.overflow = ''; removeEventListener('keydown', kk); };
+  const kk = ev => { if (ev.key === 'Escape') off(); };
+  o.addEventListener('click', ev => { if (ev.target === o || ev.target.closest('.qrm-x')) off(); });
+  addEventListener('keydown', kk); document.documentElement.style.overflow = 'hidden'; document.body.appendChild(o);
+});

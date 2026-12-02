@@ -1320,3 +1320,27 @@ body.intro-skip .hero h1.ttl .l1,body.intro-skip .hero h1.ttl .l1 b,body.intro-s
 
 .info2 dl{grid-template-columns:1fr 1fr;column-gap:40px}
 @media(max-width:780px){.info2 dl{grid-template-columns:1fr}}
+
+.tdet summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.tdet summary::-webkit-details-marker{display:none}
+.tdet summary h3{margin:0}
+.tdet-h{font-size:13px;color:#7a5410;display:flex;align-items:center;gap:6px}
+.tdet-h::after{content:'▾';font-size:15px;transition:transform .2s}
+.tdet[open] .tdet-h{font-size:0}
+.tdet[open] .tdet-h::before{content:'접기';font-size:13px}
+.tdet[open] .tdet-h::after{transform:rotate(180deg)}
+.tdet .tc{margin-top:14px}
+
+.qrbtn{display:inline-flex;align-items:center;padding:14px 24px;border-radius:999px;border:1px solid var(--line,#e6dfd2);background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;transition:transform .2s,background .2s}
+.qrbtn:hover{background:var(--cream);transform:translateY(-2px)}
+.qrm{position:fixed;inset:0;z-index:300;background:rgba(30,26,20,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.qrm-box{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center;width:min(920px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;padding:32px}
+.qrm-x{position:absolute;top:10px;right:14px;width:36px;height:36px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--sub)}
+.qrm-poster img{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.14)}
+.qrm-code{text-align:center}
+.qrm-code img{display:block;width:100%;max-width:440px;margin:0 auto;image-rendering:pixelated;border-radius:12px}
+.qrm-code p{margin:16px 0 4px;font-weight:700;font-size:18px}
+.qrm-code small{color:var(--sub);font-size:13px}
+@media(max-width:640px){.qrm-box{grid-template-columns:1fr;padding:24px 18px;gap:18px}.qrm-poster img{max-height:34vh}}
+
+.bgm{margin-left:auto;margin-right:auto}.bgm-l{text-align:center}
