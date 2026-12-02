@@ -88,7 +88,7 @@ function renderMaterial(m){
       ${pills(m)}
       <h1>${esc(m.title)}</h1>
       <p class="m-lead">${esc(m.overview || m.desc)}</p>
-      <div class="go-row">${go}${m.qr ? `<button type="button" class="qrbtn" data-qr="${m.id}">QR 코드</button>` : ''}<a class="backbtn" href="${back}">← 목록으로</a></div>
+      <div class="go-row">${go}${m.qr ? `<button type="button" class="qrbtn" data-qr="${m.id}">QR 코드</button>` : m.qrSoon ? '<span class="qrbtn off">QR 준비 중</span>' : ''}<a class="backbtn" href="${back}">← 목록으로</a></div>
     </div>
   </div>
   ${m.preview ? `<section class="pv" id="pv"><div class="pv-h"><h3>자료 미리보기</h3><span id="pv-n">1 / ${m.preview.pages}</span></div>
