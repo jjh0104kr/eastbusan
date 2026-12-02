@@ -1346,3 +1346,12 @@ body.intro-skip .hero h1.ttl .l1,body.intro-skip .hero h1.ttl .l1 b,body.intro-s
 .bgm{margin-left:auto;margin-right:auto}.bgm-l{text-align:center}
 
 .qrbtn.off{background:var(--cream);color:var(--sub);font-weight:500;font-size:14px;cursor:default;transform:none}.qrbtn.off:hover{background:var(--cream);transform:none}
+
+.ms{object-fit:contain;display:block}
+.logo .ms{width:38px;height:38px}
+.fl .ms{width:32px;height:32px}
+.empty .ms{width:56px;height:56px;margin:0 auto 10px;opacity:.7}
+footer .peek .ms{width:84px;height:84px}
+
+.logo{gap:5px}
+footer{padding:34px 0 40px}footer .copy{margin-top:0}
