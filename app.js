@@ -60,6 +60,7 @@ function renderMaterial(m){
   const unitLink = m.subject === 'etc' ? '' : ` › <a href="#${m.subject}-${ucode(m.unit)}">${unitLabel(m.unit)}</a>`;
   const un = m.subject === 'etc' ? '' : unitTitle(m.subject, m.unit);
   const go = m.link ? `<a class="notebtn" href="${esc(m.link)}" target="_blank" rel="noopener">자료 보기 <span>↗</span></a>`
+    : (m.files || []).length ? m.files.map(f => `<a class="notebtn" href="${esc(f.file)}" download>${esc(f.label)} 내려받기 <span>↓</span></a>`).join('')
     : m.file ? `<a class="notebtn" href="${esc(m.file)}" download>자료 내려받기 <span>↓</span></a>` : `<div class="notebtn off">자료 파일을 준비 중이에요</div>`;
   const back = '#' + (listHash || (m.subject + (m.subject === 'etc' ? '' : '-' + ucode(m.unit))));
   const same = DB.materials.filter(x => x.subject === m.subject && x.unit === m.unit).sort(byNew), i = same.indexOf(m), pv = same[i - 1], nx = same[i + 1];
